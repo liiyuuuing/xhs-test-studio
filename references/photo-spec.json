@@ -1,0 +1,524 @@
+{
+  "id": "portrait-drape-practice",
+  "mode": "photo",
+  "theme": "cream-editorial",
+  "title": "日常色卡试色",
+  "subtitle": "用同一张照片看十二组色布。在冷暖、明暗和清浊间，选出你更喜欢的搭配。",
+  "coverHook": "哪组颜色更衬你？",
+  "dimensions": [
+    {
+      "id": "warmth",
+      "label": "冷暖",
+      "low": "偏冷",
+      "high": "偏暖"
+    },
+    {
+      "id": "lightness",
+      "label": "明暗",
+      "low": "偏深",
+      "high": "偏浅"
+    },
+    {
+      "id": "clarity",
+      "label": "清浊",
+      "low": "偏柔",
+      "high": "偏清"
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "两种偏红的布里，哪边让脸部看起来更协调？",
+      "choices": [
+        {
+          "label": "玫瑰莓红",
+          "color": "#A75373",
+          "scores": {
+            "warmth": 0
+          }
+        },
+        {
+          "label": "杏桃珊瑚",
+          "color": "#BB7159",
+          "scores": {
+            "warmth": 5
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "比较这两块蓝灰，哪边让脸和布更有整体感？",
+      "choices": [
+        {
+          "label": "雾浅蓝灰",
+          "color": "#C2CCD4",
+          "scores": {
+            "lightness": 5
+          }
+        },
+        {
+          "label": "深海蓝灰",
+          "color": "#444F69",
+          "scores": {
+            "lightness": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "这两块同色系的粉色里，你更愿意把哪块贴近脸？",
+      "choices": [
+        {
+          "label": "柔雾粉",
+          "color": "#B9808C",
+          "scores": {
+            "clarity": 0
+          }
+        },
+        {
+          "label": "清亮粉",
+          "color": "#D85889",
+          "scores": {
+            "clarity": 5
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "在两块相近明度的布之间切换，哪边更衬你？",
+      "choices": [
+        {
+          "label": "奶杏棕",
+          "color": "#AF7760",
+          "scores": {
+            "warmth": 5
+          }
+        },
+        {
+          "label": "玫瑰棕",
+          "color": "#9E6876",
+          "scores": {
+            "warmth": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "对比紫色深浅，哪边让五官更容易看清？",
+      "choices": [
+        {
+          "label": "沉紫色",
+          "color": "#554458",
+          "scores": {
+            "lightness": 0
+          }
+        },
+        {
+          "label": "淡薰衣草",
+          "color": "#C8B6D3",
+          "scores": {
+            "lightness": 5
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "看一眼这两块蓝色，哪边和照片更协调？",
+      "choices": [
+        {
+          "label": "澄净蓝",
+          "color": "#337BAC",
+          "scores": {
+            "clarity": 5
+          }
+        },
+        {
+          "label": "雾霭蓝",
+          "color": "#69849A",
+          "scores": {
+            "clarity": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "如果这块布是衣领，你更喜欢哪边和肤色的组合？",
+      "choices": [
+        {
+          "label": "冷砂灰",
+          "color": "#7C788D",
+          "scores": {
+            "warmth": 0
+          }
+        },
+        {
+          "label": "暖砂褐",
+          "color": "#957C68",
+          "scores": {
+            "warmth": 5
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "在这组绿色里，你更喜欢哪边靠近脸？",
+      "choices": [
+        {
+          "label": "轻浅草绿",
+          "color": "#C1C9A6",
+          "scores": {
+            "lightness": 5
+          }
+        },
+        {
+          "label": "浓苔绿",
+          "color": "#525A40",
+          "scores": {
+            "lightness": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "观察脸颊和布的过渡，哪边让你更舒服？",
+      "choices": [
+        {
+          "label": "清莓果",
+          "color": "#AA315D",
+          "scores": {
+            "clarity": 5
+          }
+        },
+        {
+          "label": "柔莓灰",
+          "color": "#8F5A6E",
+          "scores": {
+            "clarity": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "把注意力放在脸上，这两块紫红哪边更和谐？",
+      "choices": [
+        {
+          "label": "红茶棕紫",
+          "color": "#A55F5B",
+          "scores": {
+            "warmth": 5
+          }
+        },
+        {
+          "label": "冷调浆果紫",
+          "color": "#935672",
+          "scores": {
+            "warmth": 0
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "同样是褐色系，哪边更像你会挑来做上衣？",
+      "choices": [
+        {
+          "label": "深可可",
+          "color": "#54413C",
+          "scores": {
+            "lightness": 0
+          }
+        },
+        {
+          "label": "浅燕麦",
+          "color": "#D6BDA9",
+          "scores": {
+            "lightness": 5
+          }
+        }
+      ]
+    },
+    {
+      "prompt": "最后比较这组绿，哪块让照片看起来更协调？",
+      "choices": [
+        {
+          "label": "雾松绿",
+          "color": "#65837B",
+          "scores": {
+            "clarity": 0
+          }
+        },
+        {
+          "label": "清松绿",
+          "color": "#278D75",
+          "scores": {
+            "clarity": 5
+          }
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "warm-bright",
+      "title": "杏桃暖亮",
+      "descriptor": "偏暖 · 偏浅 · 偏清",
+      "summary": "这次色布选择更接近「偏暖、偏浅、偏清」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "把一点暖亮色留在领口",
+      "profile": {
+        "warmth": 100,
+        "lightness": 100,
+        "clarity": 100
+      },
+      "palette": [
+        "#DE836C",
+        "#F1C68B",
+        "#D6CC91",
+        "#C69A66"
+      ],
+      "avoid": [
+        "#403B4F",
+        "#4D5A83",
+        "#5B3763"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "从杏桃上衣或暖粉腮红开始，再用米白留出空间。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "warm-soft",
+      "title": "燕麦柔浅",
+      "descriptor": "偏暖 · 偏浅 · 偏柔",
+      "summary": "这次色布选择更接近「偏暖、偏浅、偏柔」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "让暖色轻轻落在脸边",
+      "profile": {
+        "warmth": 100,
+        "lightness": 100,
+        "clarity": 0
+      },
+      "palette": [
+        "#E2C6A8",
+        "#CE9B86",
+        "#A99A75",
+        "#DBC9AA"
+      ],
+      "avoid": [
+        "#4B2C5E",
+        "#164A83",
+        "#AB0452"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "燕麦色做主调，靠近脸的位置补一层薄薄的暖粉。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "warm-deep",
+      "title": "茶棕深调",
+      "descriptor": "偏暖 · 偏深 · 偏柔",
+      "summary": "这次色布选择更接近「偏暖、偏深、偏柔」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "深暖配色也可以很安静",
+      "profile": {
+        "warmth": 100,
+        "lightness": 0,
+        "clarity": 0
+      },
+      "palette": [
+        "#62402F",
+        "#8F5942",
+        "#777446",
+        "#AD8457"
+      ],
+      "avoid": [
+        "#DEEAF5",
+        "#D6CBF6",
+        "#E2A8CF"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "先把暖茶棕和橄榄绿放在同一套穿搭里，再用暖金点亮。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "warm-crisp",
+      "title": "焦糖清深",
+      "descriptor": "偏暖 · 偏深 · 偏清",
+      "summary": "这次色布选择更接近「偏暖、偏深、偏清」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "一块焦糖色就能拉开层次",
+      "profile": {
+        "warmth": 100,
+        "lightness": 0,
+        "clarity": 100
+      },
+      "palette": [
+        "#9F573A",
+        "#AF6F34",
+        "#707235",
+        "#AD4641"
+      ],
+      "avoid": [
+        "#D4C3E6",
+        "#A9BAD0",
+        "#E5BBD4"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "把焦糖或砖红放在上半身，底色用偏暖的深色。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "cool-bright",
+      "title": "冰蓝清浅",
+      "descriptor": "偏冷 · 偏浅 · 偏清",
+      "summary": "这次色布选择更接近「偏冷、偏浅、偏清」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "给清浅色留一点呼吸感",
+      "profile": {
+        "warmth": 0,
+        "lightness": 100,
+        "clarity": 100
+      },
+      "palette": [
+        "#B4D4EC",
+        "#D1BDF5",
+        "#E1B7D1",
+        "#C8DAEF"
+      ],
+      "avoid": [
+        "#8A5A28",
+        "#77472E",
+        "#6B6328"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "用冰蓝或偏冷的浅粉贴近领口，饰品可从银色试起。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "cool-soft",
+      "title": "浅雾微凉",
+      "descriptor": "偏冷 · 偏浅 · 偏柔",
+      "summary": "这次色布选择更接近「偏冷、偏浅、偏柔」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "浅雾色搭在一起更自在",
+      "profile": {
+        "warmth": 0,
+        "lightness": 100,
+        "clarity": 0
+      },
+      "palette": [
+        "#A6ABC7",
+        "#C5ABBF",
+        "#AABDC3",
+        "#D4C9DC"
+      ],
+      "avoid": [
+        "#883B29",
+        "#A26419",
+        "#57622A"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "从雾蓝和灰粉里挑一个主色，用低对比的浅灰做同伴。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "cool-deep",
+      "title": "莓墨雾深",
+      "descriptor": "偏冷 · 偏深 · 偏柔",
+      "summary": "这次色布选择更接近「偏冷、偏深、偏柔」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "柔一点的深色更有层次",
+      "profile": {
+        "warmth": 0,
+        "lightness": 0,
+        "clarity": 0
+      },
+      "palette": [
+        "#575366",
+        "#73465D",
+        "#536072",
+        "#65546C"
+      ],
+      "avoid": [
+        "#EEB759",
+        "#CF864A",
+        "#D7B46C"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "从深灰紫配雾莓红试起；妆色保持同样的冷灰倾向。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    },
+    {
+      "id": "cool-crisp",
+      "title": "冷杉清深",
+      "descriptor": "偏冷 · 偏深 · 偏清",
+      "summary": "这次色布选择更接近「偏冷、偏深、偏清」的组合。可以先用推荐色和慎用色在同一光线中重新比一比，再挑适合日常的搭配。",
+      "quote": "让清晰的深色撑住画面",
+      "profile": {
+        "warmth": 0,
+        "lightness": 0,
+        "clarity": 100
+      },
+      "palette": [
+        "#344C76",
+        "#873556",
+        "#33436A",
+        "#286577"
+      ],
+      "avoid": [
+        "#E0B97F",
+        "#D19C63",
+        "#BC8D52"
+      ],
+      "tips": [
+        {
+          "title": "穿搭起点",
+          "text": "把一块清蓝或冷莓红靠近脸，配以冷白或银色做对比。"
+        },
+        {
+          "title": "妆发与配饰",
+          "text": "挑一支接近推荐色的腮红或唇色，再在自然光下比较不同金属的反光效果。"
+        }
+      ]
+    }
+  ]
+}

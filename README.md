@@ -1,0 +1,122 @@
+# 小红书趣味测试工作室
+
+用一句话做一款可交付的趣味测试。说出你的题材，Agent 会把题库、计分、手机网页、结果海报、商品主图和发货说明一起生成。
+
+- **容易撞题和撞版式** → 从人群和结果反推出题，使用原创题库、自有计分和三套视觉主题。
+- **发货后买家不会打开** → 一个正式链接、一个可复用通用码，配好解释和打开步骤。
+- **结果只剩一段文字** → 输出能在手机预览、长按或下载的分享海报，支持维度图和配色建议。
+- **主图和发货文案要来回切工具** → 同一份题库同时生成三张 3:4 主图和可复制的发货与详情页说明。
+
+[打开职场黑化指数演示](examples/demo-output/index.html) · [查看三张商品主图](examples/demo-output/商品主图.html) · [查看发货文案](examples/demo-output/自动发货与详情页话术.md)
+
+演示码是 **`STUDIO-DEMO`**。下载仓库后，双击 `examples/demo-output/index.html` 即可打开。做完测试可生成 1080×1440 PNG。GitHub 文件页面只显示源码，下载到本机可直接预览。
+
+<img src="examples/demo-output/结果海报示例.png" alt="职场黑化指数的演示结果海报" width="214">
+
+<!-- 可把上面的演示图替换成你自己的实拍。 -->
+
+## 安装与调用
+
+先把公开仓库下载或克隆到本地。以下命令适用于 macOS/Linux，从已克隆的仓库根目录运行。已有同名 Skill 时，Git 会保留原目录并退出。用 ZIP 下载时，可将解压后的整套目录放入对应位置。WorkBuddy 也可在 Skills 页面导入本地目录。
+
+| Agent | 一句调用 |
+| --- | --- |
+| Claude Code | `/xhs-test-studio 用预设 01 生成一个暗金雷达风测试。` |
+| Codex | `用 $xhs-test-studio 做一个关于通勤偏好的城市生活测试。` |
+| Cursor | `用 xhs-test-studio 做一套职场边界趣味测试，包含三张主图。` |
+| WorkBuddy | `用 xhs-test-studio 做一个上传自拍后对比冷暖色布的测试。` |
+
+**Claude Code**
+
+```sh
+mkdir -p "$HOME/.claude/skills" && git clone --local "$PWD" "$HOME/.claude/skills/xhs-test-studio"
+```
+
+[Claude Code Skills](https://code.claude.com/docs/en/skills)
+
+**Codex**
+
+```sh
+mkdir -p "$HOME/.agents/skills" && git clone --local "$PWD" "$HOME/.agents/skills/xhs-test-studio"
+```
+
+[Codex Skills](https://developers.openai.com/codex/skills)
+
+**Cursor**
+
+```sh
+mkdir -p "$HOME/.cursor/skills" && git clone --local "$PWD" "$HOME/.cursor/skills/xhs-test-studio"
+```
+
+[Cursor Agent Skills](https://cursor.com/docs/context/skills)
+
+**WorkBuddy**
+
+```sh
+mkdir -p "$HOME/.workbuddy/skills" && git clone --local "$PWD" "$HOME/.workbuddy/skills/xhs-test-studio"
+```
+
+[WorkBuddy 本地 Skill 导入](https://developer.cloud.tencent.com/article/2738234)
+
+然后在 Agent 中打开一个有写权限的项目，发送上面的一句调用。请让 Agent 在项目内输出商品文件；Skill 安装目录用来读取流程与模板。
+
+## 已有两种生成方式
+
+| 体验 | 生成内容 |
+| --- | --- |
+| **问答式** | 一屏一题、进度、返回改选、多维结果、报告和分享海报 |
+| **自拍试色** | 本地选择自拍，同一张照片做两块色布对比，按选择计算主、次匹配型和配色建议。照片留在当前页面，生成的海报只含结果与色卡 |
+| **发货** | 同一商品使用固定 HTTPS 链接与共享通用码。千帆字段和类目权限以实际商品页面为准 |
+
+参考网址或知识材料可以选填。作品需要正式量表、客观预测或自动骨相识别时，要另外确认所需数据、规则和模型能力。
+
+## 10 个内置题材
+
+职场黑化指数、精神内耗与精力自评、毕业或裸辞后的城市匹配、暧昧中的关系节奏、淡颜浓颜与个人试色、亲密关系的沟通习惯、内在能量分布、拖延与专注状态、周末旅居与定居偏好、虚构江湖生存段位。
+
+[查看出题方向和推荐主题](presets/top10-ideas.md)
+
+## 用终端直接生成
+
+需要 Python 3.9+，只使用标准库。目标目录应尚未存在。
+
+```bash
+python3 scripts/build_test.py build --config examples/office-test.json --output output/office-demo --demo --preview
+python3 scripts/build_test.py build --config references/photo-spec.json --output output/photo-demo --demo --preview
+```
+
+`--demo` 使用公开演示码。加 `--preview` 后，解锁进入题目或照片页即可点击“预览演示结果”。正式打包时去掉两项开关，按终端提示输入你自己的通用码：
+
+```bash
+python3 scripts/build_test.py build --config examples/office-test.json --output output/my-office-test
+```
+
+成品里双击 `index.html` 可答题，双击 `商品主图.html` 可截图或打印。静态上线只上传买家使用的网页文件。把稳定的正式 HTTPS 网址写入发货页，用手机实测后再发货。EdgeOne 的签名预览有时效限制，适合部署验收。 [EdgeOne 域名管理](https://pages.edgeone.ai/zh/document/domain-overview)
+
+**通用码的实际边界**：这个口令随网页分发，同一链接和码可以分享给其他人。浏览器可以在本机记住解锁和完成结果；清除浏览器数据会抹去本机记录。正式口令只在自己的本地交付目录及订单说明中使用。
+
+## 仓库里有什么
+
+| 路径 | 用途 |
+| --- | --- |
+| [SKILL.md](SKILL.md) | Agent 触发条件、五步交付流程和验收要求 |
+| [presets/top10-ideas.md](presets/top10-ideas.md) | 十个可改编题材 |
+| [references/test-spec.md](references/test-spec.md) | 题库、计分、结果与照片模式字段 |
+| [templates/](templates/) | 三套可直接打开的单文件模板和商品主图模板，源码集中在 `source/` |
+| [scripts/build_test.py](scripts/build_test.py) | 零依赖配置校验、静态打包和公开模板更新 |
+| [examples/demo-output/](examples/demo-output/) | 一套完整公开成品示例 |
+
+主题预览：[暗金雷达](templates/theme-dark-radar.html) · [奶油杂志](templates/theme-cream-editorial.html) · [清冷评分](templates/theme-minimal-score.html)
+
+## 使用合规
+
+1. 原创题目、计分、文案和图片素材；参考只限有权使用的交互、题材和信息结构。
+2. 测试用于趣味娱乐与自我探索，描述用户的选择，避免诊断、歧视性评价和保证性承诺。
+3. 移动网络真机走通正式域名、解锁、答题和保存；详情页提前讲清适用环境、商品内容和售后边界。
+4. 交易留在站内，按实际类目及账号权限配置自动发货。公开仓库只提交演示数据，保护买家和卖家的信息。 [小红书电子资源类目规范](https://school.xiaohongshu.com/rule/detail/26/119683)
+
+作者 李百万 · [X @liyuuuing](https://x.com/liyuuuing)
+
+许可证 [MIT](LICENSE)
+
+早期参考网页交互的工具 [JCodesMore 的 clone-website](https://github.com/JCodesMore/ai-website-cloner-template)。

@@ -9,7 +9,7 @@
 
 [打开职场黑化指数演示](examples/demo-output/index.html) · [查看三张商品主图](examples/demo-output/商品主图.html) · [查看发货文案](examples/demo-output/自动发货与详情页话术.md)
 
-演示码是 **`STUDIO-DEMO`**。下载仓库后，双击 `examples/demo-output/index.html` 即可打开。做完测试可生成 1080×1440 PNG。GitHub 文件页面只显示源码，下载到本机可直接预览。
+「职场黑化指数」是独立的自定义题材演示。演示码是 **`STUDIO-DEMO`**。下载仓库后，双击 `examples/demo-output/index.html` 即可打开。做完测试可生成 1080×1440 PNG。GitHub 文件页面只显示源码，下载到本机可直接预览。
 
 <img src="examples/demo-output/结果海报示例.png" alt="职场黑化指数的演示结果海报" width="214">
 
@@ -21,10 +21,10 @@
 
 | Agent | 一句调用 |
 | --- | --- |
-| Claude Code | `/xhs-test-studio 用预设 01 生成一个暗金雷达风测试。` |
-| Codex | `用 $xhs-test-studio 做一个关于通勤偏好的城市生活测试。` |
-| Cursor | `用 xhs-test-studio 做一套职场边界趣味测试，包含三张主图。` |
-| WorkBuddy | `用 xhs-test-studio 做一个上传自拍后对比冷暖色布的测试。` |
+| Claude Code | `/xhs-test-studio 用预设 02 生成一个暗金风七维人格雷达测试。` |
+| Codex | `用 $xhs-test-studio 用预设 10 做一个关于通勤和生活节奏偏好的城市匹配测试。` |
+| Cursor | `用 xhs-test-studio 用预设 04 做一套职场优势方向测试，包含三张主图。` |
+| WorkBuddy | `用 xhs-test-studio 用预设 06 做一个本地自拍试色测试，对比冷暖、明暗和清浊。` |
 
 **Claude Code**
 
@@ -72,7 +72,18 @@ mkdir -p "$HOME/.workbuddy/skills" && git clone --local "$PWD" "$HOME/.workbuddy
 
 ## 10 个内置题材
 
-职场黑化指数、精神内耗与精力自评、毕业或裸辞后的城市匹配、暧昧中的关系节奏、淡颜浓颜与个人试色、亲密关系的沟通习惯、内在能量分布、拖延与专注状态、周末旅居与定居偏好、虚构江湖生存段位。
+1. 淡颜 / 浓颜与个人长相风格自测
+2. 暗黑性格 / 七维人格雷达测试
+3. 正缘特征 / 恋爱期待趣味测试
+4. 天赋领域 / 职场优势方向测试
+5. 情绪消耗 / 精神内耗自评
+6. 四季型人 / 16 型个人色彩自拍试色
+7. 相亲市场 / 择偶定位自测
+8. MBTI 理想型 / 亲密关系匹配测试
+9. 历史人物 / 性格原型测试
+10. 毕业 / 裸辞适合的城市匹配测试
+
+预设 06 的 16 型是题材方向。当前生成器支持 6～12 个结果画像，可先发布实际支持的季型数量；完整 16 型需要扩展并验证结果配置。
 
 [查看出题方向和推荐主题](presets/top10-ideas.md)
 

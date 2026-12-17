@@ -1,6 +1,16 @@
-# 小红书趣味测试工作室
+# 小红书趣味测试工作室 · v1.2
 
-用一句话做一款可交付的趣味测试。说出你的题材，Agent 会把题库、计分、手机网页、结果海报、商品主图和发货说明一起生成。
+说一个测试选题，或在这个 Skill 里直接发对标商品图，就能制作手机测试网站。10 个预设只是灵感。用户无需提供题库、网站链接或指定模板。
+
+| 你给什么 | Agent 怎么做 |
+| --- | --- |
+| “测测我适合哪种周末爱好” | 直接设计题目，答完给出具体活动、理由和第一次尝试的建议 |
+| 只发一张测试商品图，或发首图和结果示例 | 识别测什么、怎么测、答完给什么。选已有网页类型，还原看得见的体验，补齐原创题库和计分 |
+| “按这张图的报告结构，改成读书口味测试” | 保留图表和信息顺序，换成本题材的内容和实际答题结果 |
+
+看图需要支持图片输入的 Agent。对标图只能说明能看到的内容，无法据此取得对方的隐藏算法。默认交付本地测试页、结果海报、三张商品图和发货说明。只想要网站时可以直接说。要让买家通过公网链接使用，还需另行部署。
+
+没有参考图时，Agent 会从当前题材选画面。例如好感测试可以从一段邀约聊天切入，城市匹配可以展示候选城市的一天。每个新选题都单独设计。已有网站只想换图时，直接说“只重做商品图，保留网站和题库”即可。
 
 - **容易撞题和撞版式** → 从人群和结果反推出题，使用原创题库、自有计分和三套视觉主题。
 - **发货后买家不会打开** → 一个正式链接、一个可复用通用码，配好解释和打开步骤。
@@ -17,19 +27,19 @@
 
 ## 安装与调用
 
-先把公开仓库下载或克隆到本地。以下命令适用于 macOS/Linux，从已克隆的仓库根目录运行。已有同名 Skill 时，Git 会保留原目录并退出。用 ZIP 下载时，可将解压后的整套目录放入对应位置。WorkBuddy 也可在 Skills 页面导入本地目录。
+在 macOS/Linux 上，按照使用的工具任选下面一条安装命令。已有同名 Skill 时，Git 会保留非空目录并退出。也可以从 [GitHub 发布页](https://github.com/liiyuuuing/xhs-test-studio/releases) 下载源码 ZIP，解压后将包含 `SKILL.md` 的目录命名为 `xhs-test-studio`，放到对应的 skills 目录。WorkBuddy 也可在 Skills 页面导入本地目录。
 
 | Agent | 一句调用 |
 | --- | --- |
 | Claude Code | `/xhs-test-studio 用预设 02 生成一个暗金风七维人格雷达测试。` |
-| Codex | `用 $xhs-test-studio 用预设 10 做一个关于通勤和生活节奏偏好的城市匹配测试。` |
+| Codex | `用 $xhs-test-studio 做一个周末爱好匹配测试。` 或选中 Skill 后直接附上对标商品图 |
 | Cursor | `用 xhs-test-studio 用预设 04 做一套职场优势方向测试，包含三张主图。` |
 | WorkBuddy | `用 xhs-test-studio 用预设 06 做一个本地自拍试色测试，对比冷暖、明暗和清浊。` |
 
 **Claude Code**
 
 ```sh
-mkdir -p "$HOME/.claude/skills" && git clone --local "$PWD" "$HOME/.claude/skills/xhs-test-studio"
+mkdir -p "$HOME/.claude/skills" && git clone https://github.com/liiyuuuing/xhs-test-studio.git "$HOME/.claude/skills/xhs-test-studio"
 ```
 
 [Claude Code Skills](https://code.claude.com/docs/en/skills)
@@ -37,7 +47,7 @@ mkdir -p "$HOME/.claude/skills" && git clone --local "$PWD" "$HOME/.claude/skill
 **Codex**
 
 ```sh
-mkdir -p "$HOME/.agents/skills" && git clone --local "$PWD" "$HOME/.agents/skills/xhs-test-studio"
+mkdir -p "$HOME/.agents/skills" && git clone https://github.com/liiyuuuing/xhs-test-studio.git "$HOME/.agents/skills/xhs-test-studio"
 ```
 
 [Codex Skills](https://developers.openai.com/codex/skills)
@@ -45,7 +55,7 @@ mkdir -p "$HOME/.agents/skills" && git clone --local "$PWD" "$HOME/.agents/skill
 **Cursor**
 
 ```sh
-mkdir -p "$HOME/.cursor/skills" && git clone --local "$PWD" "$HOME/.cursor/skills/xhs-test-studio"
+mkdir -p "$HOME/.cursor/skills" && git clone https://github.com/liiyuuuing/xhs-test-studio.git "$HOME/.cursor/skills/xhs-test-studio"
 ```
 
 [Cursor Agent Skills](https://cursor.com/docs/context/skills)
@@ -68,9 +78,9 @@ mkdir -p "$HOME/.workbuddy/skills" && git clone --local "$PWD" "$HOME/.workbuddy
 | **自拍试色** | 本地选择自拍，同一张照片做两块色布对比，按选择计算主、次匹配型和配色建议。照片留在当前页面，生成的海报只含结果与色卡 |
 | **发货** | 同一商品使用固定 HTTPS 链接与共享通用码。千帆字段和类目权限以实际商品页面为准 |
 
-参考网址或知识材料可以选填。作品需要正式量表、客观预测或自动骨相识别时，要另外确认所需数据、规则和模型能力。
+参考网址、商品图和知识材料都可以选填。Agent 会根据题型选择呈现方式；提供参考时可以先走一遍网页，再以本品真实报告设计主图。作品需要正式量表、客观预测或自动骨相识别时，要另外确认所需数据、规则和模型能力。
 
-## 10 个内置题材
+## 10 个可选题材示例
 
 1. 淡颜 / 浓颜与个人长相风格自测
 2. 暗黑性格 / 七维人格雷达测试
@@ -89,7 +99,7 @@ mkdir -p "$HOME/.workbuddy/skills" && git clone --local "$PWD" "$HOME/.workbuddy
 
 ## 用终端直接生成
 
-需要 Python 3.9+，只使用标准库。目标目录应尚未存在。
+需要 Python 3.9+，只使用标准库。目标目录应尚未存在。上面的一句话和读图由 Agent 处理，本地命令负责校验和打包它写好的 [题库配置](references/test-spec.md)。
 
 ```bash
 python3 scripts/build_test.py build --config examples/office-test.json --output output/office-demo --demo --preview
@@ -102,7 +112,9 @@ python3 scripts/build_test.py build --config references/photo-spec.json --output
 python3 scripts/build_test.py build --config examples/office-test.json --output output/my-office-test
 ```
 
-成品里双击 `index.html` 可答题，双击 `商品主图.html` 可截图或打印。静态上线只上传买家使用的网页文件。把稳定的正式 HTTPS 网址写入发货页，用手机实测后再发货。EdgeOne 的签名预览有时效限制，适合部署验收。 [EdgeOne 域名管理](https://pages.edgeone.ai/zh/document/domain-overview)
+可用 `--artwork 路径` 将一张原创或已获授权的本地主视觉嵌入首页与第一张商品图。分享成品时，请使用可公开、已清理敏感元数据的图片。省略时使用主题本身的版式。
+
+成品里双击 `index.html` 可答题，双击 `商品主图.html` 可截图或打印默认版式。Agent 可用实际结果和报告截图另做适合题材的商品图。静态上线只上传买家使用的网页文件。把稳定的正式 HTTPS 网址写入发货页，用手机实测后再发货。EdgeOne 的签名预览有时效限制，适合部署验收。 [EdgeOne 域名管理](https://pages.edgeone.ai/zh/document/domain-overview)
 
 **通用码的实际边界**：这个口令随网页分发，同一链接和码可以分享给其他人。浏览器可以在本机记住解锁和完成结果；清除浏览器数据会抹去本机记录。正式口令只在自己的本地交付目录及订单说明中使用。
 
@@ -113,6 +125,7 @@ python3 scripts/build_test.py build --config examples/office-test.json --output 
 | [SKILL.md](SKILL.md) | Agent 触发条件、五步交付流程和验收要求 |
 | [presets/top10-ideas.md](presets/top10-ideas.md) | 十个可改编题材 |
 | [references/test-spec.md](references/test-spec.md) | 题库、计分、结果与照片模式字段 |
+| [references/production-workflow.md](references/production-workflow.md) | 网页对标、题型呈现与三张主图的制作步骤 |
 | [templates/](templates/) | 三套可直接打开的单文件模板和商品主图模板，源码集中在 `source/` |
 | [scripts/build_test.py](scripts/build_test.py) | 零依赖配置校验、静态打包和公开模板更新 |
 | [examples/demo-output/](examples/demo-output/) | 一套完整公开成品示例 |

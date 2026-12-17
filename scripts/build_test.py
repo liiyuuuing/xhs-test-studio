@@ -2,6 +2,7 @@
 """Validate a test specification and assemble its offline delivery files."""
 
 import argparse
+import base64
 import getpass
 import hashlib
 import html
@@ -27,9 +28,11 @@ def expect(condition, message):
         raise ValueError(message)
 
 
-def object_fields(value, fields, label):
-    expect(isinstance(value, dict) and value.keys() == set(fields.split()),
-           f"{label} 的字段应为 {fields}")
+def object_fields(value, fields, label, optional=""):
+    required = set(fields.split())
+    allowed = required.union(optional.split())
+    expect(isinstance(value, dict) and required <= value.keys() <= allowed,
+           f"{label} 的字段应为 {fields}" + (f"，可选 {optional}" if optional else ""))
 
 
 def string(value, limit, label):
@@ -51,11 +54,16 @@ def unique_id(value, seen, label):
 
 def read_config(path):
     config = json.loads(path.read_text(encoding="utf-8"))
-    object_fields(config, "id mode theme title subtitle coverHook dimensions questions results", "配置")
+    object_fields(config, "id mode theme title subtitle coverHook dimensions questions results",
+                  "配置", optional="chart exampleAnswers secondCover")
     unique_id(config["id"], set(), "产品")
     expect(config["mode"] in ("quiz", "photo"), "mode 必须为 quiz 或 photo")
     expect(config["theme"] in THEMES, "theme 应为 " + "、".join(THEMES))
     photo = config["mode"] == "photo"
+    if "chart" in config:
+        expect(not photo and config["chart"] in ("bars", "radar"), "仅问答可选 chart（bars 或 radar）")
+    expect(config.get("secondCover", "gallery") in ("gallery", "example"),
+           "secondCover 应为 gallery 或 example")
     string(config["title"], 22, "title")
     string(config["subtitle"], 62, "subtitle")
     string(config["coverHook"], 25, "coverHook")
@@ -105,6 +113,12 @@ def read_config(path):
         if photo:
             expect(len(variations) == 1, "每组色布只比较一个维度")
     expect(all(count >= 2 for count in ranges.values()), "每个维度至少由两题区分")
+    if "exampleAnswers" in config:
+        answers = config["exampleAnswers"]
+        expect(isinstance(answers, str) and len(answers) == len(config["questions"]),
+               "exampleAnswers 须为每题一个大写选项字母")
+        for i, (letter, question) in enumerate(zip(answers, config["questions"]), 1):
+            expect(letter in "ABCDE"[:len(question["choices"])], f"exampleAnswers 第 {i} 题选项无效")
 
     array(config["results"], 6, 12, "results")
     ids = set()
@@ -150,7 +164,23 @@ def inline_json(data):
     return content
 
 
-def quiz_page(config, code, preview):
+def artwork_uri(path):
+    if path is None:
+        return ""
+    expect(path.stat().st_size <= 2 * 1024 * 1024, "主视觉请压缩到 2 MB 以内")
+    data = path.read_bytes()
+    if data.startswith(b"\xff\xd8\xff"):
+        mime = "image/jpeg"
+    elif data.startswith(b"\x89PNG\r\n\x1a\n"):
+        mime = "image/png"
+    elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        mime = "image/webp"
+    else:
+        raise ValueError("主视觉须为 JPEG、PNG 或 WebP")
+    return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
+
+
+def quiz_page(config, code, preview, artwork=""):
     revision = hashlib.sha256(inline_json([config, code]).encode()).hexdigest()[:16]
     data = {**config, "accessCode": code, "revision": revision, "preview": preview}
     return render("quiz.html", {
@@ -158,42 +188,39 @@ def quiz_page(config, code, preview):
         "THEME": config["theme"],
         "DISCLAIMER": DISCLAIMER,
         "STYLE": (SOURCE / "quiz.css").read_text(encoding="utf-8"),
-        "SCRIPT": (SOURCE / "quiz.js").read_text(encoding="utf-8"),
+        "SCRIPT": "\n".join((SOURCE / name).read_text(encoding="utf-8") for name in ("report.js", "quiz.js")),
         "DATA": inline_json(data),
+        "ARTWORK": f'<img id="cover-artwork" alt="" src="{artwork}" hidden>' if artwork else "",
     })
 
 
-def covers_page(config):
-    sample = config["results"][:3]
-    sample_markup = "\n".join(
-        f'<li><strong>{html.escape(result["title"])}</strong>'
-        f'<span>{html.escape(result["descriptor"])}</span></li>'
-        for result in sample
-    )
+def covers_page(config, artwork=""):
     photo = config["mode"] == "photo"
-    chart = '<div class="cover-palette" aria-hidden="true">' + "".join(
-        f'<i style="--swatch:{color}"></i>' for color in sample[0]["palette"]
-    ) + '</div>' if photo else (
-        '<svg class="cover-radar" viewBox="0 0 200 160" fill="none" aria-hidden="true">'
-        '<path d="M100 10 176 50 170 119 100 150 28 119 24 50Z M100 32 152 61 148 110 '
-        '100 129 51 110 47 61Z M100 55 130 71 127 99 100 108 73 99 70 71Z '
-        'M100 10V150 M24 50 170 119 M176 50 28 119" stroke="currentColor" opacity=".45"/>'
-        '<path d="M100 32 152 61 127 99 100 129 73 99 47 61Z" fill="currentColor" '
-        'fill-opacity=".22" stroke="currentColor" stroke-width="2"/></svg>'
-    )
+    results = config["results"]
+    hook = config["coverHook"]
+    front, comma, back = hook.partition("，")
+    if comma and 2 <= len(front) <= 8 and 2 <= len(back) <= 9:
+        hook_markup = f'<span>{html.escape(front + comma)}</span><span>{html.escape(back)}</span>'
+    else:
+        hook_markup = html.escape(hook)
+    chips = "\n".join(f'<li>{html.escape(item["title"])}</li>' for item in results[:5])
     return render("covers.html", {
         "STYLE": (SOURCE / "quiz.css").read_text(encoding="utf-8"),
         "TITLE": html.escape(config["title"]),
         "THEME": config["theme"],
-        "HOOK": html.escape(config["coverHook"]),
-        "SUBTITLE": html.escape(config["subtitle"]),
+        "HOOK": hook_markup,
         "COUNT": str(len(config["questions"])),
-        "RESULT_COUNT": str(len(config["results"])),
+        "RESULT_COUNT": str(len(results)),
         "UNIT": "组色布对比" if photo else "道原创题",
-        "SAMPLE": sample_markup,
-        "CHART": chart,
-        "STEP_TWO": "选一张正脸照，对比每组色布" if photo else "逐题作答，可返回修改",
+        "CHIPS": chips,
+        "SECOND": config.get("secondCover", "gallery"),
+        "REPORT": (SOURCE / "report.js").read_text(encoding="utf-8"),
+        "DATA": inline_json(config),
+        "GUIDE_LABEL": "上脸配色建议" if photo else "行动建议",
+        "SHARE_LABEL": "可保存的个人色卡" if photo else "可保存的结果海报",
+        "OPEN": "订单链接 → 输入通用码 → 选图试色" if photo else "订单链接 → 输入通用码 → 开始答题",
         "DISCLAIMER": DISCLAIMER,
+        "ARTWORK": f'<img class="cover-art" alt="" src="{artwork}">' if artwork else "",
     })
 
 
@@ -231,11 +258,11 @@ def fulfillment(config, code):
 """
 
 
-def build(config, output, code, preview):
+def build(config, output, code, preview, artwork=""):
     expect(not output.exists() and not output.is_symlink(), f"目标已存在，请换一个目录: {output}")
     files = {
-        "index.html": quiz_page(config, code, preview),
-        "商品主图.html": covers_page(config),
+        "index.html": quiz_page(config, code, preview, artwork),
+        "商品主图.html": covers_page(config, artwork),
         "自动发货与详情页话术.md": fulfillment(config, code),
     }
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -261,12 +288,12 @@ def build(config, output, code, preview):
             raise
 
 
-def previews(config):
+def previews(config, artwork=""):
     for theme in THEMES:
         themed = {**config, "theme": theme}
         path = ROOT / "templates" / f"theme-{theme}.html"
-        path.write_text(quiz_page(themed, DEMO_CODE, True), encoding="utf-8")
-    (ROOT / "templates" / "xhs-covers-3pack.html").write_text(covers_page(config), encoding="utf-8")
+        path.write_text(quiz_page(themed, DEMO_CODE, True, artwork), encoding="utf-8")
+    (ROOT / "templates" / "xhs-covers-3pack.html").write_text(covers_page(config, artwork), encoding="utf-8")
 
 
 def main():
@@ -279,6 +306,8 @@ def main():
     ):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--config", type=Path, required=True)
+        if name != "check":
+            command.add_argument("--artwork", type=Path, help="嵌入有权使用的本地主视觉（JPEG、PNG 或 WebP）")
         if name == "build":
             command.add_argument("--output", type=Path, required=True)
             command.add_argument("--demo", action="store_true", help="使用公开演示码 STUDIO-DEMO")
@@ -286,6 +315,7 @@ def main():
     args = parser.parse_args()
     try:
         config = read_config(args.config)
+        artwork = artwork_uri(getattr(args, "artwork", None))
         if args.command == "build":
             expect(not args.preview or args.demo, "结果预览仅可在 --demo 模式开启")
             if args.demo:
@@ -294,10 +324,10 @@ def main():
                 expect(sys.stdin.isatty(), "正式口令需在交互式终端输入。自测可用 --demo")
                 code = getpass.getpass("输入本商品通用码（4～24 位英文字母、数字或横线）: ").strip().upper()
                 expect(CODE.fullmatch(code) and code != DEMO_CODE, "请使用符合格式的正式通用码")
-            build(config, args.output, code, args.preview)
+            build(config, args.output, code, args.preview, artwork)
             print(f"已生成 {args.output}")
         elif args.command == "previews":
-            previews(config)
+            previews(config, artwork)
             print("已更新 3 套主题和主图预览")
         else:
             print(f"配置通过：{config['title']} / {len(config['questions'])} 题 / {len(config['results'])} 种结果")

@@ -3,10 +3,11 @@
 
   const config = JSON.parse(document.getElementById("studio-data").textContent);
   const app = document.getElementById("app");
+  const coverArtwork = document.getElementById("cover-artwork");
   const photoMode = config.mode === "photo";
   const questionCount = config.questions.length;
   const storageKey = "xhs-test-studio:" + config.id + ":" + config.revision;
-  const svgNamespace = "http://www.w3.org/2000/svg";
+  const report = createReport(config);
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(storageKey)) || {};
@@ -43,12 +44,6 @@
     return element;
   }
 
-  function svg(tag, attributes = {}) {
-    const element = document.createElementNS(svgNamespace, tag);
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-    return element;
-  }
-
   function button(label, className, action) {
     const control = node("button", className, label);
     control.type = "button";
@@ -70,48 +65,6 @@
     }
   }
 
-  function radar(scores, decorative = false) {
-    const chart = svg("svg", { viewBox: "0 0 380 250", class: "radar" });
-    if (decorative) {
-      chart.setAttribute("aria-hidden", "true");
-    } else {
-      chart.setAttribute("role", "img");
-      chart.setAttribute("aria-label", "各维度分布雷达图，下方提供文字分数");
-    }
-
-    const angle = i => -Math.PI / 2 + i * 2 * Math.PI / config.dimensions.length;
-    const point = (i, radius) => [
-      190 + Math.cos(angle(i)) * radius,
-      125 + Math.sin(angle(i)) * radius,
-    ];
-    const polygon = radii => radii.map((radius, i) => point(i, radius).join(",")).join(" ");
-    for (const level of [30, 57, 84]) {
-      chart.append(svg("polygon", {
-        points: polygon(config.dimensions.map(() => level)),
-        fill: "none", stroke: "currentColor", "stroke-opacity": ".28",
-      }));
-    }
-    config.dimensions.forEach((dimension, index) => {
-      const [x, y] = point(index, 84);
-      chart.append(svg("line", {
-        x1: 190, y1: 125, x2: x, y2: y, stroke: "currentColor", "stroke-opacity": ".29",
-      }));
-      if (decorative) return;
-      const [lx, ly] = point(index, 104);
-      const label = svg("text", {
-        x: lx, y: ly, "text-anchor": "middle", "dominant-baseline": "middle",
-        fill: "currentColor", "font-size": "12",
-      });
-      label.textContent = dimension.label;
-      chart.append(label);
-    });
-    chart.append(svg("polygon", {
-      points: polygon(config.dimensions.map(dimension => scores[dimension.id] * .84)),
-      fill: "currentColor", "fill-opacity": ".26", stroke: "currentColor", "stroke-width": "2",
-    }));
-    return chart;
-  }
-
   function palette(colors, name) {
     const swatches = node("div", "palette");
     swatches.setAttribute("role", "img");
@@ -125,21 +78,28 @@
   }
 
   function startScreen(showFocus = true) {
-    const view = node("section", "screen");
+    const view = node("section", "screen opening");
     const hero = node("div", "hero");
-    const art = node("div", "hero-art");
-    art.append(photoMode
-      ? palette(config.results[0].palette, "色卡示例")
-      : radar(config.results[0].profile, true));
-    hero.append(
-      art,
+    if (coverArtwork || photoMode) {
+      const art = node("div", "hero-art");
+      if (coverArtwork) {
+        coverArtwork.hidden = false;
+        art.append(coverArtwork);
+      } else {
+        art.append(palette(config.results[0].palette, "色卡示例"));
+      }
+      hero.append(art);
+    }
+    const heading = node("div", "hero-heading");
+    heading.append(
       node("h1", "hero-title", config.title),
       node("p", "lead", config.subtitle),
-      node("p", "meta", questionCount + (photoMode ? " 组色布对比" : " 道题") + " / " + config.results.length + " 种结果"),
+      node("p", "meta", questionCount + (photoMode ? " 组色布对比" : " 道题") + " · " + config.results.length + " 种结果"),
     );
+    hero.append(heading);
     view.append(hero);
 
-    const form = node("form", "card");
+    const form = node("form", "access");
     form.noValidate = true;
     const field = node("div", "field");
     const label = node("label", "", "输入通用授权码");
@@ -173,7 +133,7 @@
       remember();
       continueTest();
     });
-    view.append(form);
+    hero.append(form);
     mount("locked", view, showFocus);
   }
 
@@ -298,34 +258,11 @@
       }
       options.append(option);
     });
-    view.append(row, progress, node("h1", "question", question.prompt), options);
-    if (config.preview) view.append(button("预览演示结果", "secondary", () => resultScreen(true)));
+    const heading = node("div", "question-heading");
+    heading.append(node("h1", "question", question.prompt));
+    view.append(row, progress, heading, options);
+    if (config.preview) view.append(button("预览演示结果", "secondary demo-action", () => resultScreen(true)));
     mount("question", view, showFocus);
-  }
-
-  function calculateScores() {
-    return Object.fromEntries(config.dimensions.map(({ id }) => {
-      let lower = 0;
-      let upper = 0;
-      let actual = 0;
-      for (const [index, question] of config.questions.entries()) {
-        const values = question.choices.map(choice => choice.scores[id] ?? 0);
-        lower += Math.min(...values);
-        upper += Math.max(...values);
-        actual += values[answers[index]];
-      }
-      return [id, Math.round(100 * (actual - lower) / (upper - lower))];
-    }));
-  }
-
-  function rankedResults(scores) {
-    return config.results
-      .map((result, index) => ({
-        result, index,
-        distance: config.dimensions.reduce((sum, { id }) => sum + (scores[id] - result.profile[id]) ** 2, 0),
-      }))
-      .sort((a, b) => a.distance - b.distance || a.index - b.index)
-      .map(item => item.result);
   }
 
   function scoreBars(scores) {
@@ -346,17 +283,17 @@
   }
 
   function resultScreen(preview, showFocus = true) {
-    const scores = preview ? config.results[0].profile : calculateScores();
-    const [result, nextResult] = rankedResults(scores);
+    const { scores, result, nextResult } = report.evaluate(preview ? undefined : answers);
     const view = node("section", "screen");
     const intro = node("div", "report-intro");
     intro.append(
       node("p", "kicker", preview ? "演示报告 · 示例答案" : photoMode ? "你的主季型" : "你的匹配结果"),
       node("h1", "report-title", result.title),
       node("p", "kicker", result.descriptor),
+      node("p", "quote", "「" + result.quote + "」"),
       node("p", "lead", result.summary),
     );
-    view.append(intro, node("p", "quote", "「" + result.quote + "」"));
+    view.append(intro);
     if (photoMode) {
       const colors = node("section", "card");
       colors.append(
@@ -368,7 +305,7 @@
     }
     const chart = node("section", "card report-chart");
     chart.append(node("h2", "", photoMode ? "三轴对比结果" : "维度分布"));
-    if (config.theme === "dark-radar" && !photoMode) chart.append(radar(scores));
+    if (report.usesRadar) chart.append(report.radar(scores));
     chart.append(scoreBars(scores));
     view.append(chart);
 
@@ -423,67 +360,136 @@
     const canvas = node("canvas");
     canvas.width = 1080;
     canvas.height = 1440;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("当前浏览器无法绘制海报，请在系统浏览器中重试。");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("当前浏览器无法绘制海报，请在系统浏览器中重试。");
     const styles = getComputedStyle(document.documentElement);
     const color = name => styles.getPropertyValue("--" + name).trim();
     const serif = color("display");
     const sans = color("body");
-    const left = 104;
-    const width = 872;
-    context.fillStyle = color("bg");
-    context.fillRect(0, 0, 1080, 1440);
-    context.fillStyle = color("surface");
-    context.fillRect(46, 46, 988, 1348);
-    context.strokeStyle = color("line");
-    context.lineWidth = 2;
-    context.strokeRect(68, 68, 944, 1304);
-    context.textBaseline = "top";
+    const paper = color("paper");
+    const tint = color("paper-detail");
+    const ink = color("paper-ink");
+    const accent = color("paper-accent");
+    const stroke = color("paper-line");
+    const left = 98;
+    const right = 982;
+    const width = right - left;
+    const dimensions = config.dimensions;
 
-    const print = (value, y, size, paint, family = sans, weight = 500, spacing = 1.35) => {
-      context.font = String(weight) + " " + size + "px " + family;
-      context.fillStyle = paint;
-      const lines = wrapText(context, value, width);
-      lines.forEach((line, index) => context.fillText(line, left, y + index * size * spacing));
+    const background = ctx.createLinearGradient(0, 0, 1080, 1440);
+    background.addColorStop(0, paper);
+    background.addColorStop(.75, paper);
+    background.addColorStop(1, tint);
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, 1080, 1440);
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, 17, 1440);
+    ctx.textBaseline = "top";
+    ctx.lineWidth = 2;
+
+    const rule = y => {
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+    };
+    const print = (value, y, size, paint, family = sans, weight = 500, spacing = 1.3) => {
+      ctx.font = String(weight) + " " + size + "px " + family;
+      ctx.fillStyle = paint;
+      const lines = wrapText(ctx, value, width);
+      lines.forEach((line, index) => ctx.fillText(line, left, y + index * size * spacing));
       return y + lines.length * size * spacing;
     };
 
-    let y = print(config.title + (preview ? " · 演示" : ""), 116, 30, color("accent"));
-    y = print(result.title, y + 28, 84, color("text"), serif, 700);
-    y = print(result.descriptor, y + 8, 33, color("accent"));
-    y = print("「" + result.quote + "」", y + 34, 38, color("text"), serif, 700);
-    y += 26;
-    context.strokeStyle = color("line");
-    context.beginPath();
-    context.moveTo(left, y);
-    context.lineTo(1080 - left, y);
-    context.stroke();
-    y += 28;
+    let y = print(config.title, 88, 32, accent, sans, 650);
+    rule(y + 14);
+    y = print(preview ? "示例结果" : photoMode ? "你的主季型" : "你的结果档案", y + 42, 28, accent);
+    y = print(result.title, y + 12, 90, ink, serif, 700, 1.15);
+    y = print(result.descriptor, y + 14, 33, accent);
+    y = print("「" + result.quote + "」", y + 38, 42, ink, serif, 700);
+    y += 36;
 
     if (photoMode) {
-      y = print("推荐色卡", y, 31, color("accent"));
-      const gap = 10;
-      const tileWidth = (width - (result.palette.length - 1) * gap) / result.palette.length;
+      y = print("推荐色卡", y, 29, accent);
+      const gap = 12;
+      const swatchWidth = (width - (result.palette.length - 1) * gap) / result.palette.length;
       result.palette.forEach((swatch, index) => {
-        context.fillStyle = swatch;
-        context.fillRect(left + index * (tileWidth + gap), y + 8, tileWidth, 72);
+        ctx.fillStyle = swatch;
+        ctx.fillRect(left + index * (swatchWidth + gap), y + 8, swatchWidth, 104);
       });
-      y += 105;
+      y += 145;
     }
 
-    for (const { id, label } of config.dimensions) {
-      context.font = "600 28px " + sans;
-      context.fillStyle = color("text");
-      context.fillText(label, left, y);
-      const number = scores[id] + " / 100";
-      context.fillText(number, left + width - context.measureText(number).width, y);
-      context.fillStyle = color("line");
-      context.fillRect(left, y + 38, width, 6);
-      context.fillStyle = color("accent");
-      context.fillRect(left, y + 38, width * scores[id] / 100, 6);
-      y += 70;
+    if (report.usesRadar) {
+      const panelTop = y;
+      const centerX = left + 244;
+      const centerY = panelTop + 235;
+      const radius = 154;
+      const angle = i => -Math.PI / 2 + i * 2 * Math.PI / dimensions.length;
+      const mark = (i, scale) => [centerX + radius * Math.cos(angle(i)) * scale, centerY + radius * Math.sin(angle(i)) * scale];
+      const polygon = scales => {
+        ctx.beginPath();
+        scales.forEach((scale, i) => {
+          const point = mark(i, scale);
+          if (i === 0) ctx.moveTo(...point);
+          else ctx.lineTo(...point);
+        });
+        ctx.closePath();
+      };
+      ctx.fillStyle = tint;
+      ctx.fillRect(left, panelTop, width, 440);
+      ctx.strokeStyle = stroke;
+      for (const level of [.34, .67, 1]) {
+        polygon(dimensions.map(() => level));
+        ctx.stroke();
+      }
+      for (const [index] of dimensions.entries()) {
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(...mark(index, 1));
+        ctx.stroke();
+      }
+      polygon(dimensions.map(({ id }) => scores[id] / 100));
+      ctx.save();
+      ctx.globalAlpha = .23;
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.font = "700 26px " + sans;
+      ctx.fillStyle = accent;
+      ctx.fillText("维度分布", left + 505, panelTop + 34);
+      for (const [i, {id, label}] of dimensions.entries()) {
+        const row = panelTop + 86 + i * 45;
+        ctx.font = "600 25px " + sans;
+        ctx.fillStyle = ink;
+        ctx.fillText(label, left + 505, row);
+        const number = String(scores[id]);
+        ctx.fillText(number, right - 36 - ctx.measureText(number).width, row);
+      }
+    } else {
+      rule(y);
+      y = print(photoMode ? "三轴对比" : "维度分布", y + 18, 29, accent);
+      for (const { id, label } of dimensions) {
+        ctx.font = "600 27px " + sans;
+        ctx.fillStyle = ink;
+        ctx.fillText(label, left, y);
+        const number = scores[id] + " / 100";
+        ctx.fillText(number, right - ctx.measureText(number).width, y);
+        ctx.fillStyle = tint;
+        ctx.fillRect(left, y + 37, width, 6);
+        ctx.fillStyle = accent;
+        ctx.fillRect(left, y + 37, width * scores[id] / 100, 6);
+        y += 62;
+      }
     }
-    print("仅供趣味娱乐与自我探索参考。", 1300, 27, color("muted"));
+
+    rule(1283);
+    print("仅供趣味娱乐与自我探索参考。", 1310, 26, ink);
     return canvas;
   }
 

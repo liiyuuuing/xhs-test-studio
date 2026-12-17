@@ -3,52 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'">
   <title>%%TITLE%% · 商品主图</title>
   <style>
     %%STYLE%%
-    body { display: block; background: var(--bg); }
-    .covers { display: grid; justify-items: center; gap: 28px; padding: 26px 12px; }
+    :root { --stock: #efe5d6; --ink: #2c221e; --print: #8d4936; --stock-line: #cdbba8; --chip: #f8efdf; --stock-shade: #d7c6b3; }
+    :root[data-theme="cream-editorial"] { --stock: #f3ece2; --ink: #332823; --print: #805149; --stock-line: #d4bdb0; --chip: #fffbf0; --stock-shade: #e2cfc3; }
+    :root[data-theme="minimal-score"] { --stock: #eaf0eb; --ink: #172e28; --print: #356657; --stock-line: #a8bcb1; --chip: #f7faf3; --stock-shade: #c6d7cd; }
+    body { display: block; background: #e0dbd1; }
+    .covers { display: grid; justify-items: center; gap: 28px; padding: 24px 12px; }
     .sheet {
       width: min(100%, 1080px); aspect-ratio: 3/4; container-type: inline-size;
-      background: var(--surface); overflow: hidden; position: relative;
-      border: 1px solid var(--line);
+      overflow: hidden; position: relative; isolation: isolate;
+      background: var(--stock); color: var(--ink); color-scheme: light;
     }
     .sheet-inner {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      gap: 4.4cqw; padding: 8.6cqw; line-height: 1.27;
+      position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column;
+      gap: 4.1cqw; padding: 8cqw; line-height: 1.3;
     }
-    .sheet-inner::before {
-      content: ""; position: absolute; inset: 3.4cqw; pointer-events: none;
-      border: 1px solid var(--line);
+    .cover-name, .cover-end {
+      font-size: 3.05cqw; letter-spacing: .12em; font-weight: 600;
+      padding-block: 1.8cqw; border-bottom: 1px solid var(--stock-line); color: var(--print);
     }
-    .sheet-head, .sheet-foot {
-      font-size: 3cqw; letter-spacing: .09em;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 2cqw; color: var(--accent);
+    .cover-end { margin-top: auto; border-bottom: 0; border-top: 1px solid var(--stock-line); }
+    .sheet h1, .sheet h2 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+    .sheet h1 { font-size: 9.6cqw; line-height: 1.18; letter-spacing: -.035em; }
+    .sheet h2 { font-size: 8.75cqw; line-height: 1.17; letter-spacing: -.04em; }
+
+    .opening-sheet { background: #2a2019; color: #fff3dc; color-scheme: dark; }
+    .opening-sheet .sheet-inner { gap: 3.2cqw; }
+    .opening-sheet .cover-name, .opening-sheet .cover-end { border-color: #ebc79366; color: #ffe8bd; }
+    .opening-sheet h1 { max-width: 100%; margin-top: 5.5cqw; }
+    .opening-sheet h1 span { display: block; }
+    .opening-sheet .cover-end { margin-top: 0; width: max-content; max-width: 100%; border-top: 0; padding: 1.7cqw 2.6cqw; background: #211610db; }
+    .answer-slip {
+      margin-top: auto; width: fit-content; max-width: 100%; padding: 2.6cqw 4.2cqw;
+      background: var(--chip); color: var(--ink); border-left: .75cqw solid var(--print);
+      box-shadow: 0 1cqw 3cqw #140f0b52;
     }
-    .sheet-head span:first-child { max-width: 76%; }
-    .sheet-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 2.2cqw; }
-    h1, h2 { font-family: var(--display); line-height: 1.14; text-wrap: balance; }
-    h1 { font-size: 9.2cqw; max-width: 95%; letter-spacing: -.045em; }
-    h2 { font-size: 8.8cqw; letter-spacing: -.04em; }
-    .cover-lede { font-size: 3.9cqw; color: var(--muted); max-width: 94%; line-height: 1.48; }
-    .cover-chart { height: 29cqw; display: grid; place-items: center end; color: var(--accent); }
-    .cover-radar { width: 49cqw; height: 100%; }
-    .cover-palette { display: flex; gap: 1.4cqw; width: 90%; height: 100%; }
-    .cover-palette i { flex: 1; height: 100%; background: var(--swatch); border: 1px solid var(--line); border-radius: 35% 35% 0 0; }
-    .cover-stats { display: flex; gap: 3cqw; font-size: 3.8cqw; color: var(--accent); }
-    .cover-stats span { border-top: 1px solid var(--line); padding: 2cqw 2cqw 1cqw 0; }
-    .cover-stats b { font: 700 7.6cqw/1 Georgia, serif; display: block; margin-bottom: .7cqw; }
-    .cover-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2.5cqw; }
-    .cover-list li { border-top: 1px solid var(--line); padding: 2.2cqw 0 0; display: grid; gap: 1cqw; }
-    .cover-list strong { font: 700 4.5cqw/1.26 var(--body); }
-    .cover-list span { font-size: 3.35cqw; color: var(--muted); }
-    .steps li { grid-template-columns: 7cqw 1fr; align-items: baseline; }
-    .steps li > span { color: var(--accent); font: 700 4.25cqw/1 Georgia, serif; }
-    .notice { padding: 3cqw 0; font-size: 3.65cqw; line-height: 1.58; color: var(--muted); }
-    .sample-note { color: var(--muted); font-size: 3.3cqw; }
-    .results-sheet h2 em { font: 700 14cqw/.8 Georgia, serif; color: var(--accent); font-style: normal; }
+    .answer-slip small { display: block; font-size: 2.8cqw; color: var(--print); letter-spacing: .1em; }
+    .answer-slip p { font: 700 6.8cqw/1.24 var(--display); }
+    .answer-slip > span { display: block; font: 600 3.1cqw/1.4 var(--body); }
+    .opening-field, .cover-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .opening-field { overflow: hidden; background: radial-gradient(ellipse at -9% 8%, #805238, transparent 53%), #241a14; }
+    .opening-field::before, .opening-field::after {
+      content: ""; position: absolute; bottom: -11%; width: 74%; height: 66%; right: -2%;
+      transform: rotate(-19deg); background: linear-gradient(150deg, #b99e78, #5e4432);
+      box-shadow: 0 1.5cqw 5cqw #170c08a8;
+    }
+    .opening-field::after { right: -16%; bottom: -19%; background: linear-gradient(140deg, #dcc7a0, #9d724a); }
+    :root[data-theme="cream-editorial"] .opening-field { background: radial-gradient(ellipse at 0% 5%, #875d53, transparent 62%), #392720; }
+    :root[data-theme="minimal-score"] .opening-field { background: radial-gradient(ellipse at 0% 5%, #3f6155, transparent 63%), #142b24; }
+    :root[data-theme="minimal-score"] .opening-field::before { background: linear-gradient(145deg, #a5bbae, #4c7364); }
+    :root[data-theme="minimal-score"] .opening-field::after { background: linear-gradient(140deg, #cfded0, #749286); }
+    .cover-art { object-fit: cover; object-position: center; }
+    .opening-sheet::after {
+      content: ""; position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(180deg, #190f0ae0, #190f0aae 31%, #190f0a36 52%, transparent 69%);
+    }
+
+    .index-sheet { background: radial-gradient(ellipse at 100% 15%, var(--stock-shade), transparent 50%), var(--stock); }
+    .index-sheet h2 { margin-top: 2.5cqw; }
+    [data-second="example"] .gallery, [data-second="gallery"] .example { display: none; }
+    .example { gap: 2.4cqw; }
+    .example h2 { margin: 0; font-size: 8cqw; }
+    .example .tagline { color: var(--print); font-size: 3.7cqw; font-weight: 600; }
+    .example .reason { font-size: 3.35cqw; line-height: 1.55; text-wrap: pretty; }
+    .evidence { flex: 1; display: grid; align-content: center; gap: 1.4cqw; min-height: 0; }
+    .evidence .radar { height: 51cqw; max-height: 100%; max-width: 100%; color: var(--print); }
+    .evidence .cover-palette { margin: 0; gap: 1cqw; }
+    .evidence .cover-palette span { height: 19cqw; flex: 1; }
+    .measure { display: grid; grid-template-columns: 27cqw 1fr 7cqw; align-items: center; gap: 2cqw; font-size: 3.1cqw; }
+    .measure b { text-align: right; color: var(--print); }
+    .measure i { background: var(--stock-line); height: .85cqw; }
+    .measure i::after { content: ""; display: block; width: var(--score); height: 100%; background: var(--print); }
+    .answer-slip:has(.evidence) { width: 100%; padding: 3.5cqw 5cqw; }
+    .answer-slip .evidence { margin-top: 2.7cqw; padding-top: 2.7cqw; border-top: 1px solid var(--stock-line); }
+    .answer-slip .radar { height: 33cqw; }
+    .answer-slip .measure { font-size: 2.8cqw; grid-template-columns: 24cqw 1fr 6cqw; }
+    .answer-slip .cover-palette span { height: 14cqw; }
+    .index-plate {
+      position: relative; flex: 1 0 62cqw; min-height: 0;
+      display: grid; align-items: center;
+    }
+    .index-plate::before {
+      content: ""; position: absolute; width: 84%; aspect-ratio: 1; inset-inline: 8%;
+      border: 1px solid var(--stock-line); border-radius: 50%;
+    }
+    .index-count {
+      position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+      color: var(--print); pointer-events: none; transform: translateY(-5cqw);
+    }
+    .index-count b { font: 400 italic 42cqw/.81 Georgia, serif; letter-spacing: -.11em; margin-right: .11em; }
+    .name-slips {
+      position: relative; display: grid; grid-template-columns: 1fr .42fr 1fr;
+      gap: 7cqw 0; align-items: center; padding: 8cqw 0 1cqw; list-style: none; margin: 0;
+    }
+    .name-slips li {
+      grid-column: 1; justify-self: start; padding: 1.5cqw 2cqw;
+      max-width: 33.5cqw; min-width: 0; border: 1px solid var(--stock-line);
+      background: var(--chip); box-shadow: 0 .8cqw 2.4cqw #32211519;
+      font: 700 3.35cqw/1.25 var(--display); text-wrap: balance; transform: rotate(-5deg);
+      overflow-wrap: anywhere;
+    }
+    .name-slips li:nth-child(even) { grid-column: 3; justify-self: end; transform: rotate(5deg); }
+    .name-slips li:nth-child(3) { transform: translateX(-1.2cqw) rotate(2deg); }
+    .name-slips li:nth-child(4) { transform: translateX(1.2cqw) rotate(-3deg); }
+    .name-slips li:nth-child(5) { grid-column: 1 / 4; justify-self: center; transform: rotate(-3deg); }
+
+    .detail-sheet { background: radial-gradient(ellipse at 4% 100%, var(--stock-shade), transparent 53%), var(--stock); }
+    .detail-sheet h2 { margin-top: 2.5cqw; }
+    .folio { display: grid; gap: 2.6cqw; margin: 2.3cqw 0 0; }
+    .folio article {
+      position: relative; width: 83%; min-height: 16cqw; display: grid; gap: 1.2cqw;
+      padding: 2.85cqw 3.6cqw; border: 1px solid var(--stock-line); background: var(--chip);
+      box-shadow: .6cqw 1.5cqw 3.5cqw #29170d16; align-content: center;
+    }
+    .folio article:nth-child(1) { width: 88%; margin-left: 1%; transform: rotate(-2deg); }
+    .folio article:nth-child(2) { justify-self: end; transform: rotate(2deg); }
+    .folio article:nth-child(3) { margin-left: 6%; transform: rotate(-1deg); }
+    .folio h3 { color: var(--print); font: 700 3.5cqw/1.3 var(--body); }
+    .folio p { font: 700 4.55cqw/1.27 var(--display); }
+    .cover-palette, .cover-axes { display: flex; gap: .6cqw; margin-top: .65cqw; }
+    .cover-palette span { width: 8.2cqw; height: 2.6cqw; background: var(--swatch); outline: 1px solid #2d252335; }
+    .cover-axes span { width: 7cqw; height: .7cqw; background: var(--stock-line); }
+    .cover-axes span::after { content: ""; display: block; height: 100%; width: var(--score); background: var(--print); }
+    .how-to { margin-top: auto; font-size: 3.4cqw; font-weight: 650; padding: 2.5cqw 0 0; border-top: 1px solid var(--stock-line); }
+    .disclaimer { font-size: 2.8cqw; color: #67584c; margin-top: -1.9cqw; }
     @media print {
       @page { size: 270mm 360mm; margin: 0; }
       .covers { padding: 0; display: block; }
@@ -60,39 +141,108 @@
 </head>
 <body>
 <main class="covers" aria-label="三张商品主图">
-  <article class="sheet" id="cover-1">
+  <article class="sheet opening-sheet" id="cover-1">
+    <div class="opening-field" aria-hidden="true"></div>
+    %%ARTWORK%%
     <div class="sheet-inner">
-      <div class="sheet-head"><span>%%TITLE%%</span><b>✳</b></div>
-      <div class="cover-chart">%%CHART%%</div>
+      <p class="cover-name">%%TITLE%%</p>
       <h1>%%HOOK%%</h1>
-      <p class="cover-lede">%%SUBTITLE%%</p>
-      <div class="cover-stats"><span><b>%%COUNT%%</b>%%UNIT%%</span><span><b>%%RESULT_COUNT%%</b>种可能结果</span></div>
-      <p class="sheet-foot">手机测试 · 可保存结果</p>
+      <div class="answer-slip">
+        <small>结果示例</small>
+        <p data-field="title"></p>
+        <span data-field="descriptor"></span>
+      </div>
+      <p class="cover-end">%%COUNT%% %%UNIT%% × %%RESULT_COUNT%% 种结果</p>
     </div>
   </article>
-  <article class="sheet results-sheet" id="cover-2">
-    <div class="sheet-inner">
-      <div class="sheet-head"><span>%%TITLE%%</span><b>✳</b></div>
-      <h2><em>%%RESULT_COUNT%%</em> 种结果</h2>
-      <p class="cover-lede">答完查看你的匹配结果与具体建议</p>
-      <ul class="cover-list">%%SAMPLE%%</ul>
-      <p class="sample-note">示例摘录 · 实际结果由选择决定</p>
-      <p class="sheet-foot">结果报告 · PNG 分享图</p>
+  <article class="sheet index-sheet" id="cover-2" data-second="%%SECOND%%">
+    <div class="sheet-inner gallery">
+      <p class="cover-name">%%TITLE%%</p>
+      <h2>你会是哪一种？</h2>
+      <div class="index-plate">
+        <div class="index-count" aria-hidden="true"><b>%%RESULT_COUNT%%</b></div>
+        <ul class="name-slips" aria-label="部分结果示例">%%CHIPS%%</ul>
+      </div>
+      <p class="cover-end">%%RESULT_COUNT%% 种结果 · 部分示例</p>
+    </div>
+    <div class="sheet-inner example">
+      <p class="cover-name">%%TITLE%% · 结果示例</p>
+      <h2 data-field="title"></h2>
+      <p class="tagline" data-field="descriptor"></p>
+      <div class="evidence"></div>
+      <p class="reason" data-field="summary"></p>
+      <p class="cover-end">%%RESULT_COUNT%% 种结果 · 仅展示其中一种</p>
     </div>
   </article>
-  <article class="sheet" id="cover-3">
+  <article class="sheet detail-sheet" id="cover-3">
     <div class="sheet-inner">
-      <div class="sheet-head"><span>%%TITLE%%</span><b>✳</b></div>
-      <h2>打开就能测</h2>
-      <ol class="cover-list steps">
-        <li><span>01</span><strong>打开订单里的测试网址</strong></li>
-        <li><span>02</span><strong>输入随单提供的通用码</strong></li>
-        <li><span>03</span><strong>%%STEP_TWO%%</strong></li>
-      </ol>
-      <p class="notice">这是虚拟测试网页。完成后可查看、保存结果，支持重新测试。</p>
-      <p class="sheet-foot">%%DISCLAIMER%%</p>
+      <p class="cover-name">%%TITLE%%</p>
+      <h2>测完，你会拿到</h2>
+      <div class="folio">
+        <article>
+          <h3>你的结果档案 · 示例</h3>
+          <p data-field="title"></p>
+          <div class="mini-chart"></div>
+        </article>
+        <article><h3>%%GUIDE_LABEL%%</h3><p id="sample-tip"></p></article>
+        <article><h3>分享图</h3><p>%%SHARE_LABEL%%</p></article>
+      </div>
+      <p class="how-to">%%OPEN%%</p>
+      <p class="disclaimer">虚拟测试网页 · %%DISCLAIMER%%</p>
     </div>
   </article>
 </main>
+<script>
+%%REPORT%%
+(() => {
+  const config = %%DATA%%;
+  const report = createReport(config);
+  const { result, scores } = report.evaluate();
+  for (const element of document.querySelectorAll("[data-field]")) {
+    element.textContent = result[element.dataset.field];
+  }
+  document.getElementById("sample-tip").textContent = result.tips[0].title;
+  const mini = document.querySelector(".mini-chart");
+  const evidence = document.querySelector(".example .evidence");
+  if (config.mode === "photo") {
+    mini.classList.add("cover-palette");
+    for (const color of result.palette) {
+      const chip = document.createElement("span");
+      chip.style.setProperty("--swatch", color);
+      mini.append(chip);
+    }
+    evidence.append(mini.cloneNode(true));
+  } else {
+    mini.classList.add("cover-axes");
+    if (report.usesRadar) evidence.append(report.radar(scores));
+    for (const { id, label } of config.dimensions) {
+      const axis = document.createElement("span");
+      axis.style.setProperty("--score", scores[id] + "%");
+      mini.append(axis);
+      if (report.usesRadar) continue;
+      const row = document.createElement("div");
+      row.className = "measure";
+      const bar = document.createElement("i");
+      bar.style.setProperty("--score", scores[id] + "%");
+      const value = document.createElement("b");
+      value.textContent = scores[id];
+      row.append(label, bar, value);
+      evidence.append(row);
+    }
+  }
+  // With no hero artwork, show evidence from the report in the available space.
+  if (!document.querySelector(".cover-art")) {
+    const front = document.querySelector(".opening-sheet .sheet-inner");
+    const graphic = evidence.cloneNode(true);
+    front.querySelector(".answer-slip").append(graphic);
+    const fit = () => {
+      graphic.hidden = false;
+      if (front.scrollHeight > front.clientHeight + 1) graphic.hidden = true;
+    };
+    fit();
+    new ResizeObserver(fit).observe(front);
+  }
+})();
+</script>
 </body>
 </html>

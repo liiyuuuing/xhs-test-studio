@@ -8,7 +8,7 @@
 | 只发一张测试商品图，或发首图和结果示例 | 识别测什么、怎么测、答完给什么。选已有网页类型，还原看得见的体验，补齐原创题库和计分 |
 | “按这张图的报告结构，改成读书口味测试” | 保留图表和信息顺序，换成本题材的内容和实际答题结果 |
 
-看图需要支持图片输入的 Agent。对标图只能说明能看到的内容，无法据此取得对方的隐藏算法。默认交付本地测试页、结果海报、三张商品图和发货说明。只想要网站时可以直接说。要让买家通过公网链接使用，还需另行部署。
+看图需要支持图片输入的 Agent。对标图只能说明能看到的内容，无法据此取得对方的隐藏算法。默认交付测试网页、三张可直接上传的 PNG 商品主图和发货说明。买家答完可在网页内保存结果海报。只想要网站时可以直接说。要让买家通过公网链接使用，还需另行部署。
 
 没有参考图时，Agent 会从当前题材选画面。例如好感测试可以从一段邀约聊天切入，城市匹配可以展示候选城市的一天。每个新选题都单独设计。已有网站只想换图时，直接说“只重做商品图，保留网站和题库”即可。
 
@@ -17,13 +17,25 @@
 - **结果只剩一段文字** → 输出能在手机预览、长按或下载的分享海报，支持维度图和配色建议。
 - **主图和发货文案要来回切工具** → 同一份题库同时生成三张 3:4 主图和可复制的发货与详情页说明。
 
-[打开职场黑化指数演示](examples/demo-output/index.html) · [查看三张商品主图](examples/demo-output/商品主图.html) · [查看发货文案](examples/demo-output/自动发货与详情页话术.md)
+[打开职场黑化指数演示](examples/demo-output/index.html) · [主图 1](examples/demo-output/主图-1.png) · [主图 2](examples/demo-output/主图-2.png) · [主图 3](examples/demo-output/主图-3.png) · [查看发货文案](examples/demo-output/自动发货与详情页话术.md)
 
 「职场黑化指数」是独立的自定义题材演示。演示码是 **`STUDIO-DEMO`**。下载仓库后，双击 `examples/demo-output/index.html` 即可打开。做完测试可生成 1080×1440 PNG。GitHub 文件页面只显示源码，下载到本机可直接预览。
 
-<img src="examples/demo-output/结果海报示例.png" alt="职场黑化指数的演示结果海报" width="214">
+<img src="examples/结果海报示例.png" alt="职场黑化指数的演示结果海报" width="214">
 
 <!-- 可把上面的演示图替换成你自己的实拍。 -->
+
+## 一次生成，拿到 5 个文件
+
+| 文件 | 用途 |
+| --- | --- |
+| `index.html` | 双击试用，正式部署时只上传这份网页 |
+| `主图-1.png` | 第一张商品图，展示测试主题 |
+| `主图-2.png` | 第二张商品图，展示结果示例或类型 |
+| `主图-3.png` | 第三张商品图，说明能拿到什么、如何使用 |
+| `自动发货与详情页话术.md` | 卖家用的商品介绍、发货文案与检查清单 |
+
+三张图可按编号直接上传到商品后台。每张均为 **1080×1440 像素（3:4）**，单张小于 **3,000,000 字节**，无需手动截图或裁切。规格参考[小红书电子资源类目规范第 4.2 条](https://school.xiaohongshu.com/rule/detail/26/119683)，其他类目请核对实际发布要求。
 
 ## 安装与调用
 
@@ -99,7 +111,7 @@ mkdir -p "$HOME/.workbuddy/skills" && git clone --local "$PWD" "$HOME/.workbuddy
 
 ## 用终端直接生成
 
-需要 Python 3.9+，只使用标准库。目标目录应尚未存在。上面的一句话和读图由 Agent 处理，本地命令负责校验和打包它写好的 [题库配置](references/test-spec.md)。
+需要 Python 3.9+，Python 代码只用标准库。导出图片还需本机 Chrome、Edge 或 Chromium 和中文字体，无需安装 Playwright。脚本会自动查找浏览器，也可将环境变量 `XHS_BROWSER` 设为其可执行文件路径。渲染时只用临时浏览器配置和本机回环地址，结束后关闭。目标目录应尚未存在。上面的一句话和读图由 Agent 处理，本地命令负责校验和打包它写好的 [题库配置](references/test-spec.md)。
 
 ```bash
 python3 scripts/build_test.py build --config examples/office-test.json --output output/office-demo --demo --preview
@@ -114,7 +126,15 @@ python3 scripts/build_test.py build --config examples/office-test.json --output 
 
 可用 `--artwork 路径` 将一张原创或已获授权的本地主视觉嵌入首页与第一张商品图。分享成品时，请使用可公开、已清理敏感元数据的图片。省略时使用主题本身的版式。
 
-成品里双击 `index.html` 可答题，双击 `商品主图.html` 可截图或打印默认版式。Agent 可用实际结果和报告截图另做适合题材的商品图。静态上线只上传买家使用的网页文件。把稳定的正式 HTTPS 网址写入发货页，用手机实测后再发货。EdgeOne 的签名预览有时效限制，适合部署验收。 [EdgeOne 域名管理](https://pages.edgeone.ai/zh/document/domain-overview)
+已有题库、只需要三张主图时，运行下面的命令。它会保留原测试网页和口令，只向新目录写入三张 PNG。
+
+```bash
+python3 scripts/build_test.py images --config examples/office-test.json --artwork examples/office-art.jpg --output output/office-images
+```
+
+脚本会核对图片格式、尺寸和文件大小。首图过大时会降低背景图的采样尺寸，文字和图表保持原尺寸。三张全部通过才写入成品目录。若提示找不到浏览器，检查本机浏览器安装位置和 `XHS_BROWSER` 后重试。
+
+静态上线只上传买家使用的网页文件。把稳定的正式 HTTPS 网址写入发货页，用手机实测后再发货。EdgeOne 的签名预览有时效限制，适合部署验收。 [EdgeOne 域名管理](https://pages.edgeone.ai/zh/document/domain-overview)
 
 **通用码的实际边界**：这个口令随网页分发，同一链接和码可以分享给其他人。浏览器可以在本机记住解锁和完成结果；清除浏览器数据会抹去本机记录。正式口令只在自己的本地交付目录及订单说明中使用。
 
@@ -126,8 +146,9 @@ python3 scripts/build_test.py build --config examples/office-test.json --output 
 | [presets/top10-ideas.md](presets/top10-ideas.md) | 十个可改编题材 |
 | [references/test-spec.md](references/test-spec.md) | 题库、计分、结果与照片模式字段 |
 | [references/production-workflow.md](references/production-workflow.md) | 网页对标、题型呈现与三张主图的制作步骤 |
-| [templates/](templates/) | 三套可直接打开的单文件模板和商品主图模板，源码集中在 `source/` |
-| [scripts/build_test.py](scripts/build_test.py) | 零依赖配置校验、静态打包和公开模板更新 |
+| [templates/](templates/) | 三套网页预览及内部排版源码 |
+| [scripts/build_test.py](scripts/build_test.py) | 题库校验、成品打包和网页预览更新 |
+| [scripts/product_images.py](scripts/product_images.py) | 调用本机浏览器导出并检查三张独立 PNG |
 | [examples/demo-output/](examples/demo-output/) | 一套完整公开成品示例 |
 
 主题预览：[暗金雷达](templates/theme-dark-radar.html) · [奶油杂志](templates/theme-cream-editorial.html) · [清冷评分](templates/theme-minimal-score.html)

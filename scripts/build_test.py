@@ -12,6 +12,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+if __package__:
+    from .product_images import export_images
+else:
+    from product_images import export_images
+
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "templates" / "source"
 THEMES = ("dark-radar", "cream-editorial", "minimal-score")
@@ -194,7 +199,7 @@ def quiz_page(config, code, preview, artwork=""):
     })
 
 
-def covers_page(config, artwork=""):
+def cover_layout(config, artwork=""):
     photo = config["mode"] == "photo"
     results = config["results"]
     hook = config["coverHook"]
@@ -258,18 +263,18 @@ def fulfillment(config, code):
 """
 
 
-def build(config, output, code, preview, artwork=""):
+def build(config, output, code, preview, artwork="", *, images_only=False):
     expect(not output.exists() and not output.is_symlink(), f"目标已存在，请换一个目录: {output}")
-    files = {
-        "index.html": quiz_page(config, code, preview, artwork),
-        "商品主图.html": covers_page(config, artwork),
-        "自动发货与详情页话术.md": fulfillment(config, code),
-    }
+    images = export_images(cover_layout(config, artwork))
+    files = dict(images)
+    if not images_only:
+        files["index.html"] = quiz_page(config, code, preview, artwork).encode("utf-8")
+        files["自动发货与详情页话术.md"] = fulfillment(config, code).encode("utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as staging:
         staging = Path(staging)
         for filename, content in files.items():
-            (staging / filename).write_text(content, encoding="utf-8")
+            (staging / filename).write_bytes(content)
         output.mkdir()
         published = []
         try:
@@ -286,6 +291,7 @@ def build(config, output, code, preview, artwork=""):
             except OSError:
                 pass
             raise
+    return images
 
 
 def previews(config, artwork=""):
@@ -293,7 +299,6 @@ def previews(config, artwork=""):
         themed = {**config, "theme": theme}
         path = ROOT / "templates" / f"theme-{theme}.html"
         path.write_text(quiz_page(themed, DEMO_CODE, True, artwork), encoding="utf-8")
-    (ROOT / "templates" / "xhs-covers-3pack.html").write_text(covers_page(config, artwork), encoding="utf-8")
 
 
 def main():
@@ -301,15 +306,17 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("check", "只校验题库 JSON"),
-        ("build", "生成网站、商品主图和发货文案"),
+        ("build", "生成网站、三张 1080×1440 PNG 主图和发货文案"),
+        ("images", "只生成三张 1080×1440 PNG 主图"),
         ("previews", "维护者用，通过演示题库重新生成公开模板"),
     ):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--config", type=Path, required=True)
         if name != "check":
             command.add_argument("--artwork", type=Path, help="嵌入有权使用的本地主视觉（JPEG、PNG 或 WebP）")
-        if name == "build":
+        if name in ("build", "images"):
             command.add_argument("--output", type=Path, required=True)
+        if name == "build":
             command.add_argument("--demo", action="store_true", help="使用公开演示码 STUDIO-DEMO")
             command.add_argument("--preview", action="store_true", help="开启演示结果预览")
     args = parser.parse_args()
@@ -324,13 +331,18 @@ def main():
                 expect(sys.stdin.isatty(), "正式口令需在交互式终端输入。自测可用 --demo")
                 code = getpass.getpass("输入本商品通用码（4～24 位英文字母、数字或横线）: ").strip().upper()
                 expect(CODE.fullmatch(code) and code != DEMO_CODE, "请使用符合格式的正式通用码")
-            build(config, args.output, code, args.preview, artwork)
-            print(f"已生成 {args.output}")
+            images = build(config, args.output, code, args.preview, artwork)
+        elif args.command == "images":
+            images = build(config, args.output, None, False, artwork, images_only=True)
         elif args.command == "previews":
             previews(config, artwork)
-            print("已更新 3 套主题和主图预览")
+            print("已更新 3 套网页主题预览")
         else:
             print(f"配置通过：{config['title']} / {len(config['questions'])} 题 / {len(config['results'])} 种结果")
+        if args.command in ("build", "images"):
+            print(f"已生成 {args.output}")
+            for name, data in images.items():
+                print(f"{args.output / name}  1080×1440  {len(data):,} 字节")
         return 0
     except (OSError, ValueError, EOFError) as error:
         print(f"生成失败：{error}", file=sys.stderr)

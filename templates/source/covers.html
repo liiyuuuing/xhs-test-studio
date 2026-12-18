@@ -11,7 +11,6 @@
     :root[data-theme="cream-editorial"] { --stock: #f3ece2; --ink: #332823; --print: #805149; --stock-line: #d4bdb0; --chip: #fffbf0; --stock-shade: #e2cfc3; }
     :root[data-theme="minimal-score"] { --stock: #eaf0eb; --ink: #172e28; --print: #356657; --stock-line: #a8bcb1; --chip: #f7faf3; --stock-shade: #c6d7cd; }
     body { display: block; background: #e0dbd1; }
-    .covers { display: grid; justify-items: center; gap: 28px; padding: 24px 12px; }
     .sheet {
       width: min(100%, 1080px); aspect-ratio: 3/4; container-type: inline-size;
       overflow: hidden; position: relative; isolation: isolate;
@@ -130,13 +129,10 @@
     .cover-axes span::after { content: ""; display: block; height: 100%; width: var(--score); background: var(--print); }
     .how-to { margin-top: auto; font-size: 3.4cqw; font-weight: 650; padding: 2.5cqw 0 0; border-top: 1px solid var(--stock-line); }
     .disclaimer { font-size: 2.8cqw; color: #67584c; margin-top: -1.9cqw; }
-    @media print {
-      @page { size: 270mm 360mm; margin: 0; }
-      .covers { padding: 0; display: block; }
-      .sheet { width: 270mm; height: 360mm; break-after: page; }
-      .sheet:last-child { break-after: auto; }
-      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    }
+    /* The browser exports one edge-to-edge sheet per viewport. */
+    .covers { display: block; padding: 0; }
+    .sheet:not(:target) { display: none; }
+    .sheet:target { width: 100vw; height: 100vh; }
   </style>
 </head>
 <body>
@@ -195,6 +191,8 @@
 <script>
 %%REPORT%%
 (() => {
+  const sheet = document.getElementById(location.hash.slice(1));
+  if (!sheet || !sheet.matches(".sheet")) return;
   const config = %%DATA%%;
   const report = createReport(config);
   const { result, scores } = report.evaluate();
@@ -231,7 +229,7 @@
     }
   }
   // With no hero artwork, show evidence from the report in the available space.
-  if (!document.querySelector(".cover-art")) {
+  if (sheet.id === "cover-1" && !sheet.querySelector(".cover-art")) {
     const front = document.querySelector(".opening-sheet .sheet-inner");
     const graphic = evidence.cloneNode(true);
     front.querySelector(".answer-slip").append(graphic);
@@ -242,6 +240,40 @@
     fit();
     new ResizeObserver(fit).observe(front);
   }
+
+  window.addEventListener("load", async () => {
+    await document.fonts.ready;
+    const art = sheet.querySelector(".cover-art");
+    if (art) {
+      if (!art.naturalWidth || !art.naturalHeight) return;
+      const width = Number(new URLSearchParams(location.search).get("art"));
+      if (width === 810 || width === 540) {
+        const canvas = document.createElement("canvas");
+        canvas.className = art.className;
+        canvas.width = width;
+        canvas.height = width * 4 / 3;
+        const ctx = canvas.getContext("2d");
+        const scale = Math.max(canvas.width / art.naturalWidth, canvas.height / art.naturalHeight);
+        const w = art.naturalWidth * scale, h = art.naturalHeight * scale;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(art, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        art.replaceWith(canvas);
+      }
+    }
+    const box = sheet.getBoundingClientRect();
+    if (box.x || box.y || box.width !== innerWidth || box.height !== innerHeight) return;
+    const blocks = sheet.querySelectorAll(".sheet-inner, .evidence, .answer-slip");
+    for (const block of blocks) {
+      if (block.clientHeight && (block.scrollHeight > block.clientHeight + 1 ||
+          block.scrollWidth > block.clientWidth + 1)) return;
+    }
+    // Rotated cards extend beyond their own grid box. Check the actual crop instead.
+    for (const item of sheet.querySelectorAll(".folio article, .name-slips li")) {
+      const { left, right, top, bottom } = item.getBoundingClientRect();
+      if (left < 0 || top < 0 || right > box.right || bottom > box.bottom) return;
+    }
+    document.documentElement.dataset.exported = sheet.id;
+  });
 })();
 </script>
 </body>
